@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://compliancematerestaurant.in/sitemap.xml
