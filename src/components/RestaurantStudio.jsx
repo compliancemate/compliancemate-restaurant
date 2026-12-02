@@ -1,3 +1,4 @@
+import responsiveImages from '../data/responsiveImages';
 import React,{useEffect,useRef,useState} from 'react';
 import { RotateCcw, RotateCw, Pause, Play, Minus, Plus, Layers3, Utensils, ChefHat, LayoutGrid, MoveHorizontal, ArrowUpRight } from 'lucide-react';
 import {Link} from 'react-router-dom';
@@ -42,7 +43,7 @@ export default function RestaurantStudio(){
   <div className="studio-top"><span className="studio-label"><span className="studio-dot"/> CONCEPT STUDIO</span><span className="studio-edition">01 / HOSPITALITY</span></div>
   <div className="studio-stage" ref={stage}>
     <div className="studio-grid" aria-hidden="true"/>
-    <img src={`/images/studio-${mode}.webp`} alt="Illustrative three-dimensional restaurant concept" className={`studio-poster ${live?'studio-poster-hidden':''}`} loading="lazy" decoding="async"/>
+    <img srcSet={responsiveImages[`/images/studio-${mode}.webp`]} sizes="(max-width: 639px) 100vw, 60vw" width="1200" height="900" src={`/images/studio-${mode}.webp`} alt="Illustrative three-dimensional restaurant concept" className={`studio-poster ${live?'studio-poster-hidden':''}`} loading="lazy" decoding="async"/>
     <canvas ref={canvas} className={`studio-canvas ${live?'studio-canvas-ready':''}`} tabIndex={live?0:-1} aria-label="3D restaurant model. Drag to orbit, arrow keys to rotate, plus and minus to zoom." onKeyDown={key} onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}/>
     <span className="studio-corner studio-corner-tl"/><span className="studio-corner studio-corner-br"/>
     <div className="studio-stage-footer"><span className="studio-hint"><MoveHorizontal size={15}/>{live?'Drag to explore':'Illustrative concept views'}</span><span className="studio-mode">{status==='loading'?'Loading 3D':live?'LIVE 3D':'STATIC VIEW'}</span></div>

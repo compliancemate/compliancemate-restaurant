@@ -1,6 +1,18 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Start downloading the responsive homepage hero before React runs. -->
+  <script>
+    if (location.pathname === '/') {
+      const preload = document.createElement('link');
+      preload.rel = 'preload'; preload.as = 'image'; preload.fetchPriority = 'high';
+      preload.href = matchMedia('(max-width: 639px)').matches
+        ? '/images/cinema-hero-mobile-v2.webp' : '/images/cinema-hero-desktop-v2.webp';
+      document.head.appendChild(preload);
+    }
+  </script>
   <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-E96R3ZFHQ8"></script>
 <script>
@@ -24,8 +36,6 @@ fbq('track', 'PageView');
 </script>
 
 <!-- End Meta Pixel Code -->
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#082B45" />
   <meta name="description" content="Compliance Mate provides end-to-end restaurant and café setup consultancy: location strategy, financial planning, menu development, chef and kitchen setup, compliance and launch." />
   <meta property="og:title" content="Compliance Mate | Restaurant & Café Setup Consultancy" />
@@ -36,7 +46,8 @@ fbq('track', 'PageView');
   <link rel="icon" href="/images/favicon.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://images.unsplash.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&amp;display=swap" media="print" onload="this.onload=null;this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&amp;display=swap" /></noscript>
   <title>Compliance Mate | Restaurant & Café Setup Consultancy</title>
 </head>
 <body><noscript><img height="1" width="1" style="display:none"

@@ -1,8 +1,8 @@
 import Reveal from "./components/Reveal";
 import PageMeta from "./components/PageMeta";
-import { Blogs, BlogArticle } from "./pages/Blogs";
 
-import React from "react";
+
+import React, {lazy, Suspense} from "react";
 
 import {
   BrowserRouter,
@@ -21,18 +21,21 @@ import ScrollToTop from "./components/ScrollToTop";
 // ================= MAIN PAGES =================
 
 import Home from "./pages/Home";
-import AboutUs from "./pages/AboutUs";
-import Services from "./pages/Services";
-import ContactUs from "./pages/ContactUs";
+const AboutUs = lazy(() => import("./pages/AboutUs"));
+const Services = lazy(() => import("./pages/Services"));
+const ContactUs = lazy(() => import("./pages/ContactUs"));
 
 // ================= SERVICE PAGES =================
 
-import LocationStrategy from "./pages/LocationStrategy";
-import MenuDevelopment from "./pages/MenuDevelopment";
-import FinancialPlanning from "./pages/FinancialPlanning";
-import KitchenSetup from "./pages/KitchenSetup";
-import Licensing from "./pages/Licensing";
-import RestaurantLaunch from "./pages/RestaurantLaunch";
+const LocationStrategy = lazy(() => import("./pages/LocationStrategy"));
+const MenuDevelopment = lazy(() => import("./pages/MenuDevelopment"));
+const FinancialPlanning = lazy(() => import("./pages/FinancialPlanning"));
+const KitchenSetup = lazy(() => import("./pages/KitchenSetup"));
+const Licensing = lazy(() => import("./pages/Licensing"));
+const RestaurantLaunch = lazy(() => import("./pages/RestaurantLaunch"));
+
+const Blogs = lazy(() => import("./pages/Blogs").then(m => ({default: m.Blogs})));
+const BlogArticle = lazy(() => import("./pages/Blogs").then(m => ({default: m.BlogArticle})));
 
 // ================= 404 PAGE =================
 
@@ -76,7 +79,6 @@ const App = () => {
     <BrowserRouter>
 
       <ScrollToTop />
-      <Reveal />
       <PageMeta />
 
       <div className="flex min-h-screen flex-col bg-surface">
@@ -89,6 +91,7 @@ const App = () => {
 
         <div className="flex-1">
 
+          <Suspense fallback={<div role="status" className="container-wide min-h-[65vh] py-24 text-primary">Loading page…</div>}>
           <Routes>
 
             {/* Main Pages */}
@@ -153,6 +156,8 @@ const App = () => {
             />
 
           </Routes>
+          <Reveal />
+          </Suspense>
 
         </div>
 
