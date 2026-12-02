@@ -142,6 +142,9 @@ const App = () => {
               element={<RestaurantLaunch />}
             />
 
+            <Route path="/blogs" element={<Blogs />} />
+            <Route path="/blogs/:slug" element={<BlogArticle />} />
+
             {/* 404 Fallback */}
 
             <Route
