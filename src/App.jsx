@@ -1,5 +1,6 @@
 import Reveal from "./components/Reveal";
 import PageMeta from "./components/PageMeta";
+import { Analytics } from "@vercel/analytics/next"
 
 
 import React, {lazy, Suspense} from "react";
