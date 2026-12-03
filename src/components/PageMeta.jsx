@@ -1,5 +1,112 @@
-import {useEffect} from 'react';
-import {useLocation} from 'react-router-dom';
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import services from '../data/services';
-import {articles} from '../data/articles';
-export default function PageMeta(){const {pathname}=useLocation();useEffect(()=>{const s=services.find(s=>s.path===pathname),a=articles.find(a=>`/blogs/${a.slug}`===pathname);const titles={'/':'Restaurant & Café Setup Consultancy','/about':'About Us','/services':'Restaurant Setup Services','/contact':'Contact & Consultation','/blogs':'Hospitality Insights'};const title=s?.title||a?.title||titles[pathname]||'Page not found';const description=s?.description||a?.intro||'Compliance Mate helps entrepreneurs plan and launch restaurants and cafés with location strategy, menu development, CAPEX, kitchen setup and licensing support.';document.title=`${title} | Compliance Mate`;document.querySelector('meta[name="description"]')?.setAttribute('content',description);document.querySelector('meta[property="og:title"]')?.setAttribute('content',document.title);document.querySelector('meta[property="og:description"]')?.setAttribute('content',description);document.querySelector('link[rel="canonical"]')?.setAttribute('href',`https://compliancematerestaurant.in${pathname}`);},[pathname]);return null;}
+import { articles } from '../data/articles';
+
+const BASE = 'https://www.compliancematerestaurant.in';
+const ORGANIZATION = `${BASE}/#organization`;
+const WEBSITE = `${BASE}/#website`;
+const DEFAULT_IMAGE = '/images/cinema-hero-desktop-v2.webp';
+const pages = {
+  '/': ['Restaurant & Café Setup Consultants', 'Compliance Mate provides end-to-end restaurant and café setup consultancy: location strategy, financial planning, menu development, chef and kitchen setup, compliance and launch.'],
+  '/about': ['About Our Restaurant Consultancy', 'Learn about Compliance Mate and its approach to restaurant and café concept planning, commercial feasibility, culinary development and launch preparation.'],
+  '/services': ['Restaurant & Café Setup Services', 'Explore restaurant setup services including location selection, menu development, financial planning, chef and kitchen setup, licensing and launch support.'],
+  '/contact': ['Contact Our Restaurant Setup Consultants in Noida', 'Discuss your restaurant or café project with Compliance Mate in Noida, Uttar Pradesh. Contact our consultancy team on +91 97738 70268.'],
+  '/blogs': ['Restaurant Business & Setup Guides', 'Explore practical restaurant business guides covering location selection, setup budgets, working capital and menu development.'],
+};
+const serviceTitles = {
+  'location-strategy': 'Restaurant Location & Feasibility Consulting',
+  'menu-development': 'Restaurant Menu & Recipe Development Services',
+  'financial-planning': 'Restaurant Financial Planning & Setup Budget',
+  'kitchen-setup': 'Commercial Kitchen Setup & Chef Recruitment',
+  'licensing': 'Restaurant Licensing & Compliance Consultancy',
+  'restaurant-launch': 'Restaurant Opening & Launch Consultancy',
+};
+
+function setMeta(attribute, key, content) {
+  let tag = document.head.querySelector(`meta[${attribute}="${key}"]`);
+  if (!tag) {
+    tag = document.createElement('meta');
+    tag.setAttribute(attribute, key);
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute('content', content);
+}
+
+function setCanonical(url) {
+  let tag = document.head.querySelector('link[rel="canonical"]');
+  if (!url) { tag?.remove(); return; }
+  if (!tag) {
+    tag = document.createElement('link');
+    tag.rel = 'canonical';
+    document.head.appendChild(tag);
+  }
+  tag.href = url;
+}
+
+function setPageSchema(graph) {
+  let script = document.getElementById('page-schema');
+  if (!graph.length) { script?.remove(); return; }
+  if (!script) {
+    script = document.createElement('script');
+    script.id = 'page-schema';
+    script.type = 'application/ld+json';
+    document.head.appendChild(script);
+  }
+  script.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+}
+
+export default function PageMeta() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const path = pathname.replace(/\/+$/, '') || '/';
+    const service = services.find(s => s.path === path);
+    const article = articles.find(a => `/blogs/${a.slug}` === path);
+    const page = Object.hasOwn(pages, path) ? pages[path] : null;
+    const known = Boolean(page || service || article);
+    const url = `${BASE}${path}`;
+    const title = service ? (serviceTitles[service.slug] || service.title) : article?.title || page?.[0] || 'Page Not Found';
+    const description = service?.description || article?.intro || page?.[1] || 'The requested page could not be found.';
+    const image = `${BASE}${article?.image || DEFAULT_IMAGE}`;
+    document.title = `${title} | Compliance Mate`;
+    setMeta('name', 'description', description);
+    setMeta('name', 'robots', known ? 'index, follow, max-image-preview:large' : 'noindex, follow');
+    setMeta('property', 'og:title', document.title);
+    setMeta('property', 'og:description', description);
+    setMeta('property', 'og:url', url);
+    setMeta('property', 'og:type', article ? 'article' : 'website');
+    setMeta('property', 'og:image', image);
+    setMeta('name', 'twitter:title', document.title);
+    setMeta('name', 'twitter:description', description);
+    setMeta('name', 'twitter:image', image);
+    setCanonical(known ? url : null);
+
+    if (!known) { setPageSchema([]); return; }
+    const graph = [];
+    const webPage = {
+      '@type': path === '/about' ? 'AboutPage' : path === '/contact' ? 'ContactPage' : (path === '/blogs' || path === '/services') ? 'CollectionPage' : 'WebPage',
+      '@id': `${url}#webpage`, url, name: document.title, description,
+      isPartOf: { '@id': WEBSITE }, inLanguage: 'en-IN',
+      about: { '@id': ORGANIZATION },
+    };
+    graph.push(webPage);
+    if (path !== '/') {
+      const crumbs = [{ name: 'Home', item: `${BASE}/` }];
+      if (service) crumbs.push({ name: 'Services', item: `${BASE}/services` });
+      if (article) crumbs.push({ name: 'Blogs', item: `${BASE}/blogs` });
+      crumbs.push({ name: service?.title || article?.title || ({ '/about': 'About Us', '/services': 'Services', '/contact': 'Contact', '/blogs': 'Blogs' }[path] || title), item: url });
+      graph.push({ '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, ...c })) });
+      webPage.breadcrumb = { '@id': `${url}#breadcrumb` };
+    }
+    if (service) {
+      graph.push({ '@type': 'Service', '@id': `${url}#service`, name: service.title, serviceType: service.title, description: service.description, url, provider: { '@id': ORGANIZATION } });
+      webPage.mainEntity = { '@id': `${url}#service` };
+    }
+    if (article) {
+      graph.push({ '@type': 'BlogPosting', '@id': `${url}#article`, headline: article.title, description: article.intro, image: [image], url, author: { '@type': 'Organization', name: 'Compliance Mate editorial', url: `${BASE}/about` }, publisher: { '@id': ORGANIZATION }, mainEntityOfPage: { '@id': `${url}#webpage` }, inLanguage: 'en-IN' });
+      webPage.mainEntity = { '@id': `${url}#article` };
+    }
+    setPageSchema(graph);
+  }, [pathname]);
+  return null;
+}
