@@ -17,7 +17,7 @@ function useScrollFrame(callback, desktopOnly=false) {
     const onScroll=()=>{if(!desktopOnly||canPin())request();};
     window.addEventListener('scroll',onScroll,{passive:true});
     window.addEventListener('resize',request,{passive:true});
-    const mq=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mq=window.matchMedia(PIN_QUERY);
     mq.addEventListener?.('change',request);
     const resize=typeof ResizeObserver!=='undefined'?new ResizeObserver(request):null;
     resize?.observe(document.documentElement);
@@ -25,7 +25,9 @@ function useScrollFrame(callback, desktopOnly=false) {
     return()=>{cancelAnimationFrame(raf);window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',request);mq.removeEventListener?.('change',request);resize?.disconnect();};
   },[desktopOnly]);
 }
-const canPin=()=>window.matchMedia('(min-width: 1024px) and (min-height: 720px) and (prefers-reduced-motion: no-preference)').matches;
+// Keep this query in sync with the pinned-scene media query in index.css.
+const PIN_QUERY='(min-width: 1024px) and (min-height: 480px) and (prefers-reduced-motion: no-preference)';
+const canPin=()=>window.matchMedia(PIN_QUERY).matches;
 function pinProgress(section,pin){
   if(!section||!pin)return 0;
   const top=parseFloat(getComputedStyle(pin).top)||0;
@@ -81,7 +83,7 @@ const serviceImages=['/images/cinema-dining.webp','/images/menu.jpeg','/images/c
 export function ServiceJourney(){
  const outer=useRef(null),pin=useRef(null),viewport=useRef(null),track=useRef(null),[active,setActive]=useState(0);
  useScrollFrame(()=>{const s=outer.current,t=track.current,v=viewport.current;if(!s||!t||!v)return;const desktop=canPin();const distance=desktop?Math.max(0,t.scrollWidth-v.clientWidth+parseFloat(getComputedStyle(v).paddingLeft)+parseFloat(getComputedStyle(v).paddingRight)):0;const run=desktop?Math.ceil(distance*1.15):0;const val=`${run}px`;if(s.style.getPropertyValue('--rail-run')!==val)s.style.setProperty('--rail-run',val);const p=desktop?pinProgress(s,pin.current):0;t.style.transform=desktop?`translate3d(${-p*distance}px,0,0)`:'';s.style.setProperty('--rail-progress',String(p));const next=Math.min(services.length-1,Math.round(p*(services.length-1)));setActive(old=>old===next?old:next);},true);
- const focusCard=(i)=>{if(!canPin())return;const s=outer.current,p=pin.current,v=viewport.current,t=track.current,c=t?.children[i];if(!s||!p||!v||!c)return;const r=c.getBoundingClientRect(),vr=v.getBoundingClientRect();if(r.left>=vr.left-1&&r.right<=vr.right+1)return;const distance=Math.max(1,t.scrollWidth-v.clientWidth+parseFloat(getComputedStyle(v).paddingLeft)+parseFloat(getComputedStyle(v).paddingRight));const progress=clamp((c.offsetLeft+c.offsetWidth/2-v.clientWidth/2)/distance);const top=parseFloat(getComputedStyle(p).top)||0;window.scrollTo({top:scrollY+s.getBoundingClientRect().top-top+progress*(s.offsetHeight-p.offsetHeight),behavior:'instant'});};
+ const focusCard=(i)=>{if(!canPin())return;const s=outer.current,p=pin.current,v=viewport.current,t=track.current,c=t?.children[i];if(!s||!p||!v||!c)return;v.scrollLeft=0;const r=c.getBoundingClientRect(),vr=v.getBoundingClientRect();if(r.left>=vr.left-1&&r.right<=vr.right+1)return;const distance=Math.max(1,t.scrollWidth-v.clientWidth+parseFloat(getComputedStyle(v).paddingLeft)+parseFloat(getComputedStyle(v).paddingRight));const progress=clamp((c.offsetLeft+c.offsetWidth/2-v.clientWidth/2)/distance);const top=parseFloat(getComputedStyle(p).top)||0;window.scrollTo({top:scrollY+s.getBoundingClientRect().top-top+progress*(s.offsetHeight-p.offsetHeight),behavior:'instant'});};
  return <section ref={outer} id="our-expertise" className="cine-rail" aria-labelledby="services-heading"><div ref={pin} className="cine-rail-pin">
   <div className="container-wide cine-rail-heading"><div><p className="eyebrow">02 / Our expertise</p><h2 id="services-heading" className="cine-heading">Everything it takes.<br/><em>Nothing left to chance.</em></h2></div><Link className="cine-text-link" to="/services">Explore all services <ArrowUpRight size={18}/></Link></div>
   <div ref={viewport} className="cine-rail-viewport"><div ref={track} className="cine-rail-track">{services.map((service,i)=><article key={service.id} className="cine-service"><div className="cine-service-image"><img srcSet={responsiveImages[serviceImages[i]]} sizes="(max-width: 639px) 100vw, 50vw" width={imageDimensions[serviceImages[i]]?.[0]} height={imageDimensions[serviceImages[i]]?.[1]} src={serviceImages[i]} alt={`Illustrative ${service.title.toLowerCase()} concept`} loading="lazy" decoding="async"/><span className="cine-service-no">0{i+1} / 06</span><service.icon size={22} strokeWidth={1.5} className="cine-service-icon"/></div><div className="cine-service-copy"><p className="cine-index">{service.title}</p><h3>{service.tagline}</h3><p>{service.description}</p><Link onFocus={()=>focusCard(i)} to={service.path} className="cine-text-link">Discover service <ArrowUpRight size={16}/></Link></div></article>)}</div></div>
