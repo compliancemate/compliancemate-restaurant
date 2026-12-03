@@ -1,3 +1,27 @@
+# Compliance Mate - Restaurant & Cafe Setup
+
 User-agent: *
 Allow: /
-Sitemap: https://compliancematerestaurant.in/sitemap.xml
+
+# Google Search and AI Overviews
+User-agent: Googlebot
+Allow: /
+
+# Bing and Microsoft Copilot
+User-agent: Bingbot
+Allow: /
+
+# ChatGPT Search
+User-agent: OAI-SearchBot
+Allow: /
+
+# Perplexity Search
+User-agent: PerplexityBot
+Allow: /
+
+# Claude Search
+User-agent: Claude-SearchBot
+Allow: /
+
+# Sitemap
+Sitemap: https://www.compliancematerestaurant.in/sitemap.xml
