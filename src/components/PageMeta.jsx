@@ -56,9 +56,8 @@ function setPageSchema(graph) {
   script.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
 }
 
-export default function PageMeta() {
-  const { pathname } = useLocation();
-  useEffect(() => {
+// Shared by the browser and the static build; no DOM access here.
+export function getPageMeta(pathname) {
     const path = pathname.replace(/\/+$/, '') || '/';
     const service = services.find(s => s.path === path);
     const article = articles.find(a => `/blogs/${a.slug}` === path);
@@ -68,24 +67,12 @@ export default function PageMeta() {
     const title = service ? (serviceTitles[service.slug] || service.title) : article?.title || page?.[0] || 'Page Not Found';
     const description = service?.description || article?.intro || page?.[1] || 'The requested page could not be found.';
     const image = `${BASE}${article?.image || DEFAULT_IMAGE}`;
-    document.title = `${title} | Compliance Mate`;
-    setMeta('name', 'description', description);
-    setMeta('name', 'robots', known ? 'index, follow, max-image-preview:large' : 'noindex, follow');
-    setMeta('property', 'og:title', document.title);
-    setMeta('property', 'og:description', description);
-    setMeta('property', 'og:url', url);
-    setMeta('property', 'og:type', article ? 'article' : 'website');
-    setMeta('property', 'og:image', image);
-    setMeta('name', 'twitter:title', document.title);
-    setMeta('name', 'twitter:description', description);
-    setMeta('name', 'twitter:image', image);
-    setCanonical(known ? url : null);
-
-    if (!known) { setPageSchema([]); return; }
+    const fullTitle = `${title} | Compliance Mate`;
+    if (!known) return { known, url, fullTitle, description, image, type: 'website', graph: [] };
     const graph = [];
     const webPage = {
       '@type': path === '/about' ? 'AboutPage' : path === '/contact' ? 'ContactPage' : (path === '/blogs' || path === '/services') ? 'CollectionPage' : 'WebPage',
-      '@id': `${url}#webpage`, url, name: document.title, description,
+      '@id': `${url}#webpage`, url, name: fullTitle, description,
       isPartOf: { '@id': WEBSITE }, inLanguage: 'en-IN',
       about: { '@id': ORGANIZATION },
     };
@@ -106,7 +93,33 @@ export default function PageMeta() {
       graph.push({ '@type': 'BlogPosting', '@id': `${url}#article`, headline: article.title, description: article.intro, image: [image], url, author: { '@type': 'Organization', name: 'Compliance Mate editorial', url: `${BASE}/about` }, publisher: { '@id': ORGANIZATION }, mainEntityOfPage: { '@id': `${url}#webpage` }, inLanguage: 'en-IN' });
       webPage.mainEntity = { '@id': `${url}#article` };
     }
-    setPageSchema(graph);
+    return { known, url, fullTitle, description, image, type: article ? 'article' : 'website', graph };
+}
+
+export function metadataTags(meta) {
+  const { known, url, fullTitle, description, image, type } = meta;
+  return [
+    ['name', 'description', description],
+    ['name', 'robots', known ? 'index, follow, max-image-preview:large' : 'noindex, follow'],
+    ['property', 'og:title', fullTitle],
+    ['property', 'og:description', description],
+    ['property', 'og:url', url],
+    ['property', 'og:type', type],
+    ['property', 'og:image', image],
+    ['name', 'twitter:title', fullTitle],
+    ['name', 'twitter:description', description],
+    ['name', 'twitter:image', image],
+  ];
+}
+
+export default function PageMeta() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const meta = getPageMeta(pathname);
+    document.title = meta.fullTitle;
+    for (const [attribute, key, content] of metadataTags(meta)) setMeta(attribute, key, content);
+    setCanonical(meta.known ? meta.url : null);
+    setPageSchema(meta.graph);
   }, [pathname]);
   return null;
 }

@@ -7,6 +7,7 @@ import React, {lazy, Suspense} from "react";
 
 import {
   BrowserRouter,
+  StaticRouter,
   Routes,
   Route,
   Link,
@@ -74,10 +75,13 @@ const NotFound = () => {
 
 // ================= MAIN APPLICATION =================
 
-const App = () => {
+const App = ({ location, staticPages } = {}) => {
+  const Pages = { AboutUs, Services, ContactUs, LocationStrategy, MenuDevelopment, FinancialPlanning, KitchenSetup, Licensing, RestaurantLaunch, Blogs, BlogArticle, ...staticPages };
+  const Router = location == null ? BrowserRouter : StaticRouter;
+  const routerProps = location == null ? {} : { location };
   return (
 
-    <BrowserRouter>
+    <Router {...routerProps}>
 
       <ScrollToTop />
       <PageMeta />
@@ -101,53 +105,53 @@ const App = () => {
 
             <Route
               path="/about"
-              element={<AboutUs />}
+              element={<Pages.AboutUs />}
             />
 
             <Route
               path="/services"
-              element={<Services />}
+              element={<Pages.Services />}
             />
 
             <Route
               path="/contact"
-              element={<ContactUs />}
+              element={<Pages.ContactUs />}
             />
 
             {/* Individual Service Pages */}
 
             <Route
               path="/services/location-strategy"
-              element={<LocationStrategy />}
+              element={<Pages.LocationStrategy />}
             />
 
             <Route
               path="/services/menu-development"
-              element={<MenuDevelopment />}
+              element={<Pages.MenuDevelopment />}
             />
 
             <Route
               path="/services/financial-planning"
-              element={<FinancialPlanning />}
+              element={<Pages.FinancialPlanning />}
             />
 
             <Route
               path="/services/kitchen-setup"
-              element={<KitchenSetup />}
+              element={<Pages.KitchenSetup />}
             />
 
             <Route
               path="/services/licensing"
-              element={<Licensing />}
+              element={<Pages.Licensing />}
             />
 
             <Route
               path="/services/restaurant-launch"
-              element={<RestaurantLaunch />}
+              element={<Pages.RestaurantLaunch />}
             />
 
-            <Route path="/blogs" element={<Blogs />} />
-            <Route path="/blogs/:slug" element={<BlogArticle />} />
+            <Route path="/blogs" element={<Pages.Blogs />} />
+            <Route path="/blogs/:slug" element={<Pages.BlogArticle />} />
 
             {/* 404 Fallback */}
 
@@ -172,7 +176,7 @@ const App = () => {
 
       </div>
 
-    </BrowserRouter>
+    </Router>
 
   );
 };

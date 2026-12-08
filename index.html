@@ -91,6 +91,22 @@ fbq('track', 'PageView');
   ]
 }
   </script>
+  <!-- Keep every chapter and service readable if JavaScript is disabled. -->
+  <noscript><style>
+    .cine-mask>span,.cine-mask>em,.cine-in{animation:none!important;opacity:1!important;transform:none!important}
+    .cine-story,.cine-rail{height:auto!important;padding-block:48px!important}
+    .cine-story-pin,.cine-rail-pin,.cine-story-inner,.cine-chapter-copy{position:static!important;height:auto!important;min-height:0!important}
+    .cine-story-inner,.cine-chapter-layout{max-height:none!important}
+    .cine-chapter-layout{display:block!important}
+    .cine-chapter-art,.cine-chapter-bottom,.cine-rail-bottom{display:none!important}
+    .cine-chapter-copy{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;gap:24px!important}
+    .cine-chapter{position:static!important;opacity:1!important;transform:none!important;pointer-events:auto!important}
+    .cine-chapter-mobile-art{display:block!important}
+    .cine-rail-viewport{overflow:visible!important}
+    .cine-rail-track{display:grid!important;width:100%!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;transform:none!important}
+    .cine-service{width:auto!important}
+    .reveal-pending{opacity:1!important;transform:none!important}
+  </style></noscript>
 </head>
 <body><noscript><img height="1" width="1" style="display:none"
 src="https://www.facebook.com/tr?id=1198326439521924&ev=PageView&noscript=1"
